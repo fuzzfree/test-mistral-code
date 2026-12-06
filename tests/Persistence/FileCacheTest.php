@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Tests\Cache;
+namespace Tests\Persistence;
 
-use App\Cache\FileCache;
-use App\Cache\InvalidArgumentCacheException;
+use App\Persistence\FileCache;
+use App\Persistence\InvalidArgumentCacheException;
 use DateInterval;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;

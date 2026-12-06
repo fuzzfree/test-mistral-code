@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace App\Weather;
+namespace App\Business\Weather;
 
-final class WeatherCodes
+final class WeatherCodeProcessor
 {
     /** @var array<int, string> */
     private const DESCRIPTIONS = [
@@ -38,7 +38,7 @@ final class WeatherCodes
         99 => 'Thunderstorm with heavy hail',
     ];
 
-    public static function describe(int $code): string
+    public function describe(int $code): string
     {
         return self::DESCRIPTIONS[$code] ?? 'Unknown';
     }

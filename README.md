@@ -6,6 +6,9 @@
 - Use latest PHPStan version with Level 9
 - Use latest PHPUnit
 - Use latest PHP Coding Standards Fixer with the [PSR12](https://cs.symfony.com/doc/ruleSets/PSR12.html) rule set
+- Layered structure: `Controller`, `Transfer`, `Persistence`, `Business`, `RemoteCall` — layers communicate through transfer objects
+- Use [PHP-DI](https://php-di.org/) with autowiring
+- Use [Valinor](https://valinor-php.dev/latest/) to map raw data into transfer objects
 
 ## Getting started
 
@@ -81,20 +84,38 @@ description, day/night flag, and wind speed/direction, using the
 `GET /weather` responses are cached on disk for **5 minutes** (300 seconds)
 to avoid hitting the Open-Meteo API on every request:
 
-- `src/Cache/FileCache.php` — small PSR-16 (`psr/simple-cache`) file cache:
-  each entry is a serialized payload with its expiry stored as a hashed file
-  in the cache directory (default: `sys_get_temp_dir()/test-mistral-code-cache`);
+- `src/Persistence/FileCache.php` — small PSR-16 (`psr/simple-cache`) file
+  cache: each entry is a serialized payload with its expiry stored as a hashed
+  file in the cache directory (default: `sys_get_temp_dir()/test-mistral-code-cache`);
   expired entries are removed on first access
-- `src/Weather/CachedOpenMeteoClient.php` — serves `Weather` from the cache
-  when fresh; after the TTL elapses it refetches from Open-Meteo, deletes the
-  expired file, and stores the new result
+- `src/Business/Weather/WeatherReader.php` — serves `WeatherTransfer` from the
+  cache when fresh; after the TTL elapses it refetches from Open-Meteo,
+  deletes the expired file, and stores the new result
+
+## Architecture
+
+The app is layered; every boundary is crossed with transfer objects:
+
+```
+Controller  →  Business  →  RemoteCall
+                  ↕             ↕
+              Transfer      Transfer
+                  ↕
+             Persistence
+```
+
+See [ADR 003](docs/adr/003-layered-structure.md),
+[ADR 004](docs/adr/004-php-di.md) and
+[ADR 005](docs/adr/005-transfer-objects.md).
 
 ## Layout
 
-- `public/index.php` — Slim application and routes
-- `src/Http/` — fetcher abstraction with a `get(string $url): string` client
-- `src/Weather/` — Open-Meteo client, cached client decorator, weather DTO, WMO code descriptions
-- `src/Cache/` — PSR-16 file cache with per-entry TTL
-- `tests/` — PHPUnit tests (client hydration, DTO shape, code mapping)
+- `public/index.php` — front controller: builds the PHP-DI container, registers Slim routes
+- `src/Controller/` — HTTP controllers (thin: request in, transfer out)
+- `src/Business/` — application logic: readers, processors, models
+- `src/Transfer/` — transfer objects crossing layer boundaries (Valinor-mapped)
+- `src/Persistence/` — internal storage access (PSR-16 file cache)
+- `src/RemoteCall/` — remote API integrations (Open-Meteo client, HTTP fetcher)
+- `tests/` — PHPUnit tests (mapping, caching, business logic, DTO shapes)
 - `.php-cs-fixer.dist.php` — [PHP-CS-Fixer](https://cs.symfony.com/) config with the `@PSR12` rule set
-- `docs/adr/` — architecture decision records ([ADR 001](docs/adr/001-simple-slim-routes.md): simple Slim routes, [ADR 002](docs/adr/002-custom-file-cache.md): custom PSR-16 file cache)
+- `docs/adr/` — architecture decision records ([001](docs/adr/001-simple-slim-routes.md), [002](docs/adr/002-custom-file-cache.md), [003](docs/adr/003-layered-structure.md), [004](docs/adr/004-php-di.md), [005](docs/adr/005-transfer-objects.md))

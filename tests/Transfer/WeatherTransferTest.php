@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace Tests;
+namespace Tests\Transfer;
 
-use App\Weather\Weather;
+use App\Transfer\WeatherTransfer;
 use PHPUnit\Framework\TestCase;
 
-final class WeatherTest extends TestCase
+final class WeatherTransferTest extends TestCase
 {
     public function testJsonSerializableShape(): void
     {
-        $weather = new Weather(
+        $weather = new WeatherTransfer(
             latitude: 39.3622,
             longitude: 22.9421,
             timezone: 'Europe/Athens',

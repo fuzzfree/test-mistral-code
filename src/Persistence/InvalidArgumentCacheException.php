@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Cache;
+namespace App\Persistence;
 
 use Psr\SimpleCache\InvalidArgumentException;
 use UnexpectedValueException;
