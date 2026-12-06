@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace App\Weather;
+namespace App\Transfer;
 
 use JsonSerializable;
 
-final class Weather implements JsonSerializable
+final class WeatherTransfer implements JsonSerializable
 {
     public function __construct(
         public readonly float $latitude,

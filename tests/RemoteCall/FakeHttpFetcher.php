@@ -2,9 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Tests\Weather;
+namespace Tests\RemoteCall;
 
-use App\Http\HttpFetcher;
+use App\RemoteCall\HttpFetcher;
+use RuntimeException;
 
 final class FakeHttpFetcher implements HttpFetcher
 {
@@ -18,6 +19,6 @@ final class FakeHttpFetcher implements HttpFetcher
     {
         $this->requests[] = $url;
 
-        return $this->responses[$url] ?? throw new \RuntimeException('Could not fetch server response');
+        return $this->responses[$url] ?? throw new RuntimeException('Could not fetch server response');
     }
 }
